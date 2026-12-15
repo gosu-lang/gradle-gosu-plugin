@@ -172,6 +172,16 @@ public class CommandLineGosuCompiler implements GosuCompiler<GosuCompileSpec> {
       fileOutput.add(spec.getGosuCompileOptions().getMaxErrs().toString());
     }
 
+    if(spec.getGosuCompileOptions().getParFactor() != null) {
+      fileOutput.add("-par-factor");
+      fileOutput.add(spec.getGosuCompileOptions().getParFactor().toString());
+    }
+
+    if(spec.getGosuCompileOptions().getMinParFiles() != null) {
+      fileOutput.add("-min-par-files");
+      fileOutput.add(spec.getGosuCompileOptions().getMinParFiles().toString());
+    }
+
     // Handle incremental compilation with new gosuc CLI flags
     if (spec.getGosuCompileOptions().isIncrementalCompilation()) {
       // Add incremental flag

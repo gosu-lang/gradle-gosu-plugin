@@ -1,5 +1,6 @@
 package org.gosulang.gradle.tasks.compile;
 
+import org.gradle.api.Incubating;
 import org.gradle.api.tasks.Console;
 import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.Internal;
@@ -20,6 +21,8 @@ public class GosuCompileOptions implements Serializable {
   private boolean verbose = false;
   private Integer maxwarns;
   private Integer maxerrs;
+  private Integer parFactor;
+  private Integer minParFiles;
   private boolean incrementalCompilation = false;
   private boolean abiChecking = false;
 
@@ -129,7 +132,47 @@ public class GosuCompileOptions implements Serializable {
   public Integer getMaxErrs() {
     return maxerrs;
   }
-  
+
+  /**
+   * Sets the number of compiler processes gosuc splits the source files across. Experimental. When not set,
+   * or set to 1, gosuc compiles in a single process. gosuc rejects it together with incremental compilation.
+   * Requires Gosu 1.18.17 or later.
+   * @param parFactor The number of compiler processes
+   */
+  public void setParFactor(int parFactor) {
+    this.parFactor = parFactor;
+  }
+
+  /**
+   * @return The number of compiler processes gosuc splits the source files across, if specified. May be null.
+   */
+  @Input
+  @Optional
+  @Incubating
+  public Integer getParFactor() {
+    return parFactor;
+  }
+
+  /**
+   * Sets the number of source files a compilation must exceed for {@code parFactor} to take effect; with fewer
+   * files gosuc compiles in a single process. When not set, gosuc uses its own default.
+   * Requires Gosu 1.18.17 or later.
+   * @param minParFiles The number of source files a parallel compilation must exceed
+   */
+  public void setMinParFiles(int minParFiles) {
+    this.minParFiles = minParFiles;
+  }
+
+  /**
+   * @return The number of source files a compilation must exceed to run in parallel, if specified. May be null.
+   */
+  @Input
+  @Optional
+  @Incubating
+  public Integer getMinParFiles() {
+    return minParFiles;
+  }
+
   /**
    * @return Whether incremental compilation is enabled. Defaults to {@code false}.
    */
