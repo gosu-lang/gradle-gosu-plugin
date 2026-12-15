@@ -1,5 +1,6 @@
 package org.gosulang.gradle.tasks.compile;
 
+import org.gradle.api.Incubating;
 import org.gradle.api.tasks.Console;
 import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.Internal;
@@ -147,6 +148,7 @@ public class GosuCompileOptions implements Serializable {
    */
   @Input
   @Optional
+  @Incubating
   public Integer getParFactor() {
     return parFactor;
   }
@@ -166,6 +168,7 @@ public class GosuCompileOptions implements Serializable {
    */
   @Input
   @Optional
+  @Incubating
   public Integer getMinParFiles() {
     return minParFiles;
   }
