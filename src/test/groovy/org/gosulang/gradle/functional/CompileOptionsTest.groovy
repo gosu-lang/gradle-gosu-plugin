@@ -207,4 +207,49 @@ class CompileOptionsTest extends AbstractGosuPluginSpecification {
         gradleVersion << gradleVersionsToTest
     }
 
+    def 'compile in several gosuc processes when parFactor is set [Gradle #gradleVersion]'() {
+        given:
+        // minParFiles has to reach gosuc too: with its default, three files are too few to compile in parallel.
+        buildScript << getBasicBuildScriptForTesting() + """
+        compileGosu {
+            gosuOptions.parFactor = 2
+            gosuOptions.minParFiles = 1
+        }
+        """
+
+        List<String> classNames = ['Foo', 'Bar', 'Baz']
+        classNames.each { className ->
+            File source = new File(srcMainGosu, asPath('example', 'gradle', className + '.gs'))
+            source.getParentFile().mkdirs()
+            source << """
+            package example.gradle
+
+            class ${className} {
+              function doIt() : int {
+                return 42
+              }
+            }"""
+        }
+
+        when:
+        GradleRunner runner = GradleRunner.create()
+                .withProjectDir(testProjectDir.root)
+                .withPluginClasspath()
+                .withArguments('compileGosu', '-is')
+                .withGradleVersion(gradleVersion)
+                .forwardOutput()
+
+        BuildResult result = runner.build()
+
+        then:
+        result.output.contains('Starting gosuc parallel compilation for 3 files, number of processes: 2')
+        result.task(':compileGosu').outcome == SUCCESS
+        classNames.every { className ->
+            new File(testProjectDir.root, asPath(expectedOutputDir(gradleVersion) + ['main', 'example', 'gradle', className + '.class'])).exists()
+        }
+
+        where:
+        gradleVersion << gradleVersionsToTest
+    }
+
 }
